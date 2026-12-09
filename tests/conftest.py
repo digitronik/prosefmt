@@ -9,7 +9,8 @@ from prosefmt.config import Config, ModeConfig, ProviderConfig
 
 @pytest.fixture(autouse=True)
 def _isolate_state(tmp_path, monkeypatch):
-    """Redirect XDG_STATE_HOME so undo files never touch the real filesystem."""
+    """Redirect XDG dirs so tests never touch the real user config or undo files."""
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
     monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
 
 
