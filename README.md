@@ -320,6 +320,26 @@ Configure the URL and model in your config file (next step).
 
 </details>
 
+> **GUI hotkey sessions (i3, Sway, Hyprland, GNOME, KDE):** Environment variables set in
+> your shell (`~/.bashrc`, `~/.zshrc`, `config.fish`) are **not** inherited by processes
+> launched from a window manager — they start under the systemd user session which has
+> its own minimal environment. If `prosefmt -s -n` works in a terminal but silently fails
+> from a hotkey (provider can't reach the API), your API key isn't reaching the process.
+>
+> **Fix:** create `~/.config/environment.d/ai-providers.conf` and add your keys there:
+>
+> ```ini
+> # ~/.config/environment.d/ai-providers.conf
+> OPENAI_API_KEY=sk-...
+> ANTHROPIC_API_KEY=sk-ant-...
+> # add any other API key env vars here
+> ```
+>
+> `environment.d` files are read by the **systemd user manager** at login and injected
+> into every session, including GUI applications and hotkey bindings. No shell sourcing
+> needed. Changes take effect at next login (or run `systemctl --user import-environment`).
+> Keep the file private: `chmod 600 ~/.config/environment.d/ai-providers.conf`.
+
 ### 3. Config file
 
 ```bash
@@ -679,6 +699,11 @@ Two hotkey bindings give you the full prosefmt experience:
 | `Mod+G` | Instant grammar fix (default mode) | `prosefmt -s -n` |
 | `Mod+Shift+G` | Open mode picker → choose any mode | `prosefmt menu -s -n` |
 
+> **API keys not working from hotkeys?** Window managers launch processes under the
+> systemd user session, which does not inherit shell environment variables. Put your
+> API keys in `~/.config/environment.d/ai-providers.conf` — see
+> [AI provider setup](#2-ai-provider) for details.
+
 ### Linux — i3wm / Sway
 
 Add to `~/.config/i3/config` (or `~/.config/sway/config`):
@@ -932,6 +957,13 @@ model = "claude-haiku-4-5-20251001"
 # url   = "https://api.groq.com/openai/v1"
 # model = "llama-3.3-70b-versatile"
 
+# Self-hosted OpenAI-compatible endpoint (custom name + type)
+# [providers.my-llm]
+# type        = "openai-compat"
+# url         = "https://llm.example.com/v1"
+# model       = "my-model-name"
+# api_key_env = "MY_LLM_API_KEY"   # env var that holds the Bearer token
+
 # ── Modes ──────────────────────────────────────────────────────
 
 [modes.fix]
@@ -1062,9 +1094,10 @@ runs locally on your machine with no internet connection needed.
 </details>
 
 <details>
-<summary><strong>How do I use it with LM Studio / vLLM / Groq / Together AI?</strong></summary>
+<summary><strong>How do I use it with LM Studio / vLLM / Groq / Together AI / self-hosted OAI?</strong></summary>
 
-Any service that speaks the OpenAI `/v1/chat/completions` format works out of the box:
+Any service that speaks the OpenAI `/v1/chat/completions` format works out of the box.
+Set `url` to the API base (prosefmt appends `/chat/completions`):
 
 ```toml
 [providers.openai-compat]
@@ -1073,6 +1106,19 @@ model = "your-model-name"
 ```
 
 Set `PROSEFMT_COMPAT_API_KEY` if the service requires authentication.
+
+For a custom provider name (e.g. a corp or self-hosted endpoint), set `type = "openai-compat"`
+and point `api_key_env` at your Bearer-token env var:
+
+```toml
+[providers.my-llm]
+type        = "openai-compat"
+url         = "https://llm.example.com/v1"
+model       = "my-model-name"
+api_key_env = "MY_LLM_API_KEY"
+```
+
+Then: `prosefmt -p my-llm "…"`, or set `default_provider = "my-llm"`.
 
 </details>
 

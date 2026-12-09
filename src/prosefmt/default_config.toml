@@ -56,6 +56,14 @@ model = "claude-haiku-4-5-20251001"
 # model = "llama-3.3-70b-versatile"
 # API key: set PROSEFMT_COMPAT_API_KEY env var
 
+# Self-hosted OpenAI-compatible (custom name + type). Example: Foo models.
+# url is the API base — prosefmt appends /chat/completions.
+# [providers.foo]
+# type        = "openai-compat"
+# url         = "https://models.foo.com/v1"
+# model       = "granite-3.1-8b-instruct"
+# api_key_env = "FOO_API_KEY"       # export API_KEY=… (Bearer token)
+
 # ── Modes ─────────────────────────────────────────────────────────────────────
 #
 # Fields:
